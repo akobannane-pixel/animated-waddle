@@ -156,7 +156,8 @@ async def pay_bank(query: CallbackQuery, services: Services, settings: Settings)
                     f"👤 Пользователь: {query.from_user.id}\n"
                     f"🆔 Платеж: #{pay.id}\n"
                     f"💰 Сумма: {payment.amount_label}\n"
-                    f"📝 Назначение: <code>{payment.external_id}</code>\n\n"
+                    f"📝 Назначение: <code>{payment.external_id}</code>\n"
+                    f"/pendiing - показать все ожидающие платежи\n\n"
                     f"Ожидается чек от пользователя.",
                     parse_mode="HTML"
                 )

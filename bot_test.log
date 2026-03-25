@@ -1,0 +1,7 @@
+2026-03-25 15:30:05,991 INFO vpn_bot.main Bot starting (DB=sqlite+aiosqlite:///./data/bot.db)
+2026-03-25 15:30:05,992 INFO aiogram.dispatcher Start polling
+2026-03-25 15:30:06,040 INFO vpn_bot.infrastructure.redis_client Connected to Redis
+2026-03-25 15:30:06,158 INFO aiogram.dispatcher Run polling for bot @menOn_VPN_bot id=8657003731 - 'menOn'
+2026-03-25 15:49:17,784 WARNING aiogram.dispatcher Received SIGTERM signal
+2026-03-25 15:49:17,784 INFO aiogram.dispatcher Polling stopped for bot @menOn_VPN_bot id=8657003731 - 'menOn'
+2026-03-25 15:49:17,786 INFO aiogram.dispatcher Polling stopped

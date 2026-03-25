@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -16,6 +17,9 @@ from vpn_bot.infrastructure.redis_client import RedisClient
 from vpn_bot.repositories.subscription_repository import SubscriptionRepository
 
 log = logging.getLogger(__name__)
+
+# Timeout for Xray gRPC operations (seconds)
+XRAY_OPERATION_TIMEOUT = 5
 
 
 class SubscriptionService:
@@ -75,9 +79,16 @@ class SubscriptionService:
         # Add user to Xray
         xray_added = False
         try:
-            await self._xray.add_vless_user(vless_uuid, xray_email)
+            await asyncio.wait_for(
+                self._xray.add_vless_user(vless_uuid, xray_email),
+                timeout=XRAY_OPERATION_TIMEOUT
+            )
             xray_added = True
             log.info("Added user to Xray sub_id=%s user_id=%s uuid=%s", sub.id, user_id, vless_uuid)
+        except asyncio.TimeoutError:
+            log.error("Timeout adding user to Xray sub_id=%s user_id=%s uuid=%s (timeout=%.1fs)", 
+                     sub.id, user_id, vless_uuid, XRAY_OPERATION_TIMEOUT)
+            # Continue anyway - subscription is created even if Xray fails
         except Exception as e:
             log.error("Error adding user to Xray sub_id=%s: %s", sub.id, e)
             # Continue anyway - subscription is created even if Xray fails
@@ -117,9 +128,15 @@ class SubscriptionService:
             # Ensure user is in Xray
             xray_ok = False
             try:
-                await self._xray.add_vless_user(active.vless_uuid, active.xray_email)
+                await asyncio.wait_for(
+                    self._xray.add_vless_user(active.vless_uuid, active.xray_email),
+                    timeout=XRAY_OPERATION_TIMEOUT
+                )
                 xray_ok = True
                 log.info("Extended subscription: Re-added user to Xray sub_id=%s uuid=%s", active.id, active.vless_uuid)
+            except asyncio.TimeoutError:
+                log.error("Extended subscription: Xray timeout adding user sub_id=%s uuid=%s (timeout=%.1fs)", 
+                         active.id, active.vless_uuid, XRAY_OPERATION_TIMEOUT)
             except Exception as e:
                 log.error("Extended subscription: Error adding user to Xray sub_id=%s: %s", active.id, e)
             
@@ -146,8 +163,13 @@ class SubscriptionService:
             
             # Re-add to Xray if previously removed
             try:
-                await self._xray.add_vless_user(last.vless_uuid, last.xray_email)
+                await asyncio.wait_for(
+                    self._xray.add_vless_user(last.vless_uuid, last.xray_email),
+                    timeout=XRAY_OPERATION_TIMEOUT
+                )
                 log.info("Re-added user to Xray sub_id=%s", last.id)
+            except asyncio.TimeoutError:
+                log.error("Re-add to Xray timeout for sub_id=%s (timeout=%.1fs)", last.id, XRAY_OPERATION_TIMEOUT)
             except Exception:
                 log.exception("Error adding user to Xray sub_id=%s", last.id)
             
@@ -169,8 +191,13 @@ class SubscriptionService:
         
         # Remove from Xray
         try:
-            await self._xray.remove_vless_user(sub.xray_email)
+            await asyncio.wait_for(
+                self._xray.remove_vless_user(sub.xray_email),
+                timeout=XRAY_OPERATION_TIMEOUT
+            )
             log.info("Removed user from Xray sub_id=%s", sub.id)
+        except asyncio.TimeoutError:
+            log.error("Remove from Xray timeout for sub_id=%s (timeout=%.1fs)", sub.id, XRAY_OPERATION_TIMEOUT)
         except Exception:
             log.exception("Error removing user from Xray sub_id=%s", sub.id)
         
@@ -189,8 +216,13 @@ class SubscriptionService:
         
         # Remove from Xray
         try:
-            await self._xray.remove_vless_user(active.xray_email)
+            await asyncio.wait_for(
+                self._xray.remove_vless_user(active.xray_email),
+                timeout=XRAY_OPERATION_TIMEOUT
+            )
             log.info("Rolled back Xray user sub_id=%s", active.id)
+        except asyncio.TimeoutError:
+            log.error("Rollback Xray timeout for sub_id=%s (timeout=%.1fs)", active.id, XRAY_OPERATION_TIMEOUT)
         except Exception:
             log.exception("Error rolling back Xray sub_id=%s", active.id)
         
@@ -217,8 +249,13 @@ class SubscriptionService:
         
         # Re-add to Xray
         try:
-            await self._xray.add_vless_user(last.vless_uuid, last.xray_email)
+            await asyncio.wait_for(
+                self._xray.add_vless_user(last.vless_uuid, last.xray_email),
+                timeout=XRAY_OPERATION_TIMEOUT
+            )
             log.info("Rolled back Xray user sub_id=%s", last.id)
+        except asyncio.TimeoutError:
+            log.error("Rollback rejection Xray timeout for sub_id=%s (timeout=%.1fs)", last.id, XRAY_OPERATION_TIMEOUT)
         except Exception:
             log.exception("Error rolling back Xray sub_id=%s", last.id)
         

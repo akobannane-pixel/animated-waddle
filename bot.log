@@ -1,0 +1,221 @@
+2026-03-25 16:15:12,511 INFO vpn_bot.main Bot starting (DB=sqlite+aiosqlite:///./data/bot.db)
+2026-03-25 16:15:12,514 INFO aiogram.dispatcher Start polling
+2026-03-25 16:15:12,550 INFO vpn_bot.infrastructure.redis_client Connected to Redis
+2026-03-25 16:15:12,675 INFO aiogram.dispatcher Run polling for bot @menOn_VPN_bot id=8657003731 - 'menOn'
+2026-03-25 16:20:01,313 INFO vpn_bot.infrastructure.redis_client Connected to Redis
+2026-03-25 16:20:01,574 INFO aiogram.event Update id=32402114 is handled. Duration 285 ms by bot id=8657003731
+2026-03-25 16:20:04,552 ERROR vpn_bot.handlers.subscription Failed to notify admin 7685258645 about new bank transfer request: name 'payment' is not defined
+2026-03-25 16:20:04,709 INFO aiogram.event Update id=32402115 is handled. Duration 354 ms by bot id=8657003731
+2026-03-25 16:20:07,004 INFO aiogram.event Update id=32402116 is handled. Duration 583 ms by bot id=8657003731
+2026-03-25 16:20:14,643 INFO aiogram.event Update id=32402117 is handled. Duration 351 ms by bot id=8657003731
+2026-03-25 16:20:22,323 INFO vpn_bot.handlers.admin cb_quick_approve: processing payment_id=39 user_id=8203329159
+2026-03-25 16:20:22,323 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=39 user_id=8203329159 status=PaymentStatus.pending
+2026-03-25 16:20:22,325 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=39
+2026-03-25 16:20:27,330 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=2 uuid=ba87fbbf-e165-4863-89ef-a39510f8e758 (timeout=5.0s)
+2026-03-25 16:20:27,334 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=8203329159 ts=1787354777.895728
+2026-03-25 16:20:27,334 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=8203329159 sub_id=2 expires=2026-08-21T23:26:17.895728+00:00 (xray=False redis=True)
+2026-03-25 16:20:27,334 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=39 sub_id=2 user_id=8203329159 expires=2026-08-21T23:26:17.895728+00:00
+2026-03-25 16:20:27,334 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=39 user_id=8203329159
+2026-03-25 16:20:27,334 INFO vpn_bot.handlers.admin cb_quick_approve: finalized successfully payment_id=39 user_id=8203329159
+2026-03-25 16:20:27,337 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 39 для пользователя 8203329159
+2026-03-25 16:20:27,496 INFO vpn_bot.handlers.admin cb_quick_approve: subscription active until 2026-08-21
+2026-03-25 16:20:27,845 INFO vpn_bot.handlers.admin cb_quick_approve: completed successfully payment_id=39 user_id=8203329159
+2026-03-25 16:20:27,848 INFO aiogram.event Update id=32402118 is handled. Duration 5532 ms by bot id=8657003731
+2026-03-25 16:20:37,695 INFO aiogram.event Update id=32402119 is handled. Duration 400 ms by bot id=8657003731
+2026-03-25 16:20:56,579 INFO aiogram.event Update id=32402120 is handled. Duration 167 ms by bot id=8657003731
+2026-03-25 16:20:58,179 ERROR vpn_bot.handlers.subscription Failed to notify admin 7685258645 about new bank transfer request: name 'payment' is not defined
+2026-03-25 16:20:58,334 INFO aiogram.event Update id=32402121 is handled. Duration 342 ms by bot id=8657003731
+2026-03-25 16:20:59,961 INFO aiogram.event Update id=32402122 is handled. Duration 508 ms by bot id=8657003731
+2026-03-25 16:21:05,439 INFO aiogram.event Update id=32402123 is handled. Duration 351 ms by bot id=8657003731
+2026-03-25 16:21:11,175 INFO vpn_bot.handlers.admin cb_quick_approve: processing payment_id=40 user_id=8203329159
+2026-03-25 16:21:11,175 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=40 user_id=8203329159 status=PaymentStatus.pending
+2026-03-25 16:21:11,177 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=40
+2026-03-25 16:21:16,182 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=2 uuid=ba87fbbf-e165-4863-89ef-a39510f8e758 (timeout=5.0s)
+2026-03-25 16:21:16,183 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=8203329159 ts=1789946777.895728
+2026-03-25 16:21:16,183 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=8203329159 sub_id=2 expires=2026-09-20T23:26:17.895728+00:00 (xray=False redis=True)
+2026-03-25 16:21:16,183 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=40 sub_id=2 user_id=8203329159 expires=2026-09-20T23:26:17.895728+00:00
+2026-03-25 16:21:16,184 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=40 user_id=8203329159
+2026-03-25 16:21:16,184 INFO vpn_bot.handlers.admin cb_quick_approve: finalized successfully payment_id=40 user_id=8203329159
+2026-03-25 16:21:16,185 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 40 для пользователя 8203329159
+2026-03-25 16:21:16,397 INFO vpn_bot.handlers.admin cb_quick_approve: subscription active until 2026-09-20
+2026-03-25 16:21:16,779 INFO vpn_bot.handlers.admin cb_quick_approve: completed successfully payment_id=40 user_id=8203329159
+2026-03-25 16:21:16,782 INFO aiogram.event Update id=32402124 is handled. Duration 5612 ms by bot id=8657003731
+2026-03-25 16:21:45,568 INFO aiogram.event Update id=32402125 is handled. Duration 168 ms by bot id=8657003731
+2026-03-25 16:21:46,813 ERROR vpn_bot.handlers.subscription Failed to notify admin 7685258645 about new bank transfer request: name 'payment' is not defined
+2026-03-25 16:21:46,982 INFO aiogram.event Update id=32402126 is handled. Duration 356 ms by bot id=8657003731
+2026-03-25 16:21:48,353 INFO aiogram.event Update id=32402127 is handled. Duration 481 ms by bot id=8657003731
+2026-03-25 16:21:51,840 INFO aiogram.event Update id=32402128 is handled. Duration 346 ms by bot id=8657003731
+2026-03-25 16:22:07,341 INFO aiogram.event Update id=32402129 is handled. Duration 327 ms by bot id=8657003731
+2026-03-25 16:22:12,849 INFO vpn_bot.services.payment_service Payment rejected id=41 user=8203329159
+2026-03-25 16:22:12,850 INFO vpn_bot.services.payment_service Админ 7685258645 REJECTED платеж 41 для пользователя 8203329159
+2026-03-25 16:22:13,358 INFO aiogram.event Update id=32402130 is handled. Duration 516 ms by bot id=8657003731
+2026-03-25 16:22:24,328 INFO aiogram.event Update id=32402131 is handled. Duration 182 ms by bot id=8657003731
+2026-03-25 16:22:27,410 INFO aiogram.event Update id=32402132 is handled. Duration 183 ms by bot id=8657003731
+2026-03-25 16:22:28,639 INFO aiogram.event Update id=32402133 is handled. Duration 171 ms by bot id=8657003731
+2026-03-25 16:22:29,992 INFO aiogram.event Update id=32402134 is handled. Duration 377 ms by bot id=8657003731
+2026-03-25 16:28:05,318 INFO aiogram.event Update id=32402135 is handled. Duration 187 ms by bot id=8657003731
+2026-03-25 16:28:08,240 INFO aiogram.event Update id=32402136 is handled. Duration 316 ms by bot id=8657003731
+2026-03-25 16:28:26,127 INFO aiogram.event Update id=32402137 is handled. Duration 2621 ms by bot id=8657003731
+2026-03-25 16:28:28,066 INFO vpn_bot.handlers.admin cb_approve_all: background task created for user_id=7685258645 admin_id=7685258645
+2026-03-25 16:28:28,068 INFO aiogram.event Update id=32402138 is handled. Duration 346 ms by bot id=8657003731
+2026-03-25 16:28:28,072 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=1 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:28:28,073 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=1
+2026-03-25 16:28:33,078 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:28:33,079 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1787352493.120563
+2026-03-25 16:28:33,079 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2026-08-21T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:28:33,080 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=1 sub_id=1 user_id=7685258645 expires=2026-08-21T22:48:13.120563+00:00
+2026-03-25 16:28:33,080 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=1 user_id=7685258645
+2026-03-25 16:28:33,080 INFO vpn_bot.handlers.admin Payment finalized: payment_id=1 user_id=7685258645
+2026-03-25 16:28:33,082 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 1 для пользователя 7685258645
+2026-03-25 16:28:33,083 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=2 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:28:33,084 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=2
+2026-03-25 16:28:38,088 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:28:38,090 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1789944493.120563
+2026-03-25 16:28:38,090 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2026-09-20T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:28:38,090 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=2 sub_id=1 user_id=7685258645 expires=2026-09-20T22:48:13.120563+00:00
+2026-03-25 16:28:38,090 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=2 user_id=7685258645
+2026-03-25 16:28:38,090 INFO vpn_bot.handlers.admin Payment finalized: payment_id=2 user_id=7685258645
+2026-03-25 16:28:38,091 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 2 для пользователя 7685258645
+2026-03-25 16:28:38,093 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=3 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:28:38,094 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=3
+2026-03-25 16:28:43,099 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:28:43,100 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1792536493.120563
+2026-03-25 16:28:43,100 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2026-10-20T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:28:43,100 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=3 sub_id=1 user_id=7685258645 expires=2026-10-20T22:48:13.120563+00:00
+2026-03-25 16:28:43,100 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=3 user_id=7685258645
+2026-03-25 16:28:43,100 INFO vpn_bot.handlers.admin Payment finalized: payment_id=3 user_id=7685258645
+2026-03-25 16:28:43,102 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 3 для пользователя 7685258645
+2026-03-25 16:28:43,103 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=4 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:28:43,103 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=4
+2026-03-25 16:28:48,106 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:28:48,109 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1795128493.120563
+2026-03-25 16:28:48,109 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2026-11-19T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:28:48,110 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=4 sub_id=1 user_id=7685258645 expires=2026-11-19T22:48:13.120563+00:00
+2026-03-25 16:28:48,110 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=4 user_id=7685258645
+2026-03-25 16:28:48,111 INFO vpn_bot.handlers.admin Payment finalized: payment_id=4 user_id=7685258645
+2026-03-25 16:28:48,113 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 4 для пользователя 7685258645
+2026-03-25 16:28:48,115 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=5 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:28:48,117 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=5
+2026-03-25 16:28:53,124 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:28:53,125 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1797720493.120563
+2026-03-25 16:28:53,125 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2026-12-19T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:28:53,125 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=5 sub_id=1 user_id=7685258645 expires=2026-12-19T22:48:13.120563+00:00
+2026-03-25 16:28:53,125 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=5 user_id=7685258645
+2026-03-25 16:28:53,126 INFO vpn_bot.handlers.admin Payment finalized: payment_id=5 user_id=7685258645
+2026-03-25 16:28:53,127 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 5 для пользователя 7685258645
+2026-03-25 16:28:53,128 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=6 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:28:53,129 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=6
+2026-03-25 16:28:58,132 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:28:58,134 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1800312493.120563
+2026-03-25 16:28:58,134 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2027-01-18T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:28:58,134 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=6 sub_id=1 user_id=7685258645 expires=2027-01-18T22:48:13.120563+00:00
+2026-03-25 16:28:58,134 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=6 user_id=7685258645
+2026-03-25 16:28:58,134 INFO vpn_bot.handlers.admin Payment finalized: payment_id=6 user_id=7685258645
+2026-03-25 16:28:58,137 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 6 для пользователя 7685258645
+2026-03-25 16:28:58,137 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=7 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:28:58,140 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=7
+2026-03-25 16:29:03,145 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:29:03,146 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1802904493.120563
+2026-03-25 16:29:03,147 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2027-02-17T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:29:03,147 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=7 sub_id=1 user_id=7685258645 expires=2027-02-17T22:48:13.120563+00:00
+2026-03-25 16:29:03,147 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=7 user_id=7685258645
+2026-03-25 16:29:03,147 INFO vpn_bot.handlers.admin Payment finalized: payment_id=7 user_id=7685258645
+2026-03-25 16:29:03,148 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 7 для пользователя 7685258645
+2026-03-25 16:29:03,150 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=8 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:29:03,151 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=8
+2026-03-25 16:29:08,153 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:29:08,155 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1805496493.120563
+2026-03-25 16:29:08,155 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2027-03-19T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:29:08,155 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=8 sub_id=1 user_id=7685258645 expires=2027-03-19T22:48:13.120563+00:00
+2026-03-25 16:29:08,155 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=8 user_id=7685258645
+2026-03-25 16:29:08,155 INFO vpn_bot.handlers.admin Payment finalized: payment_id=8 user_id=7685258645
+2026-03-25 16:29:08,157 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 8 для пользователя 7685258645
+2026-03-25 16:29:08,158 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=9 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:29:08,159 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=9
+2026-03-25 16:29:13,164 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:29:13,165 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1808088493.120563
+2026-03-25 16:29:13,165 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2027-04-18T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:29:13,165 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=9 sub_id=1 user_id=7685258645 expires=2027-04-18T22:48:13.120563+00:00
+2026-03-25 16:29:13,165 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=9 user_id=7685258645
+2026-03-25 16:29:13,165 INFO vpn_bot.handlers.admin Payment finalized: payment_id=9 user_id=7685258645
+2026-03-25 16:29:13,166 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 9 для пользователя 7685258645
+2026-03-25 16:29:13,167 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=10 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:29:13,168 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=10
+2026-03-25 16:29:18,170 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:29:18,171 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1810680493.120563
+2026-03-25 16:29:18,172 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2027-05-18T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:29:18,172 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=10 sub_id=1 user_id=7685258645 expires=2027-05-18T22:48:13.120563+00:00
+2026-03-25 16:29:18,172 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=10 user_id=7685258645
+2026-03-25 16:29:18,172 INFO vpn_bot.handlers.admin Payment finalized: payment_id=10 user_id=7685258645
+2026-03-25 16:29:18,174 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 10 для пользователя 7685258645
+2026-03-25 16:29:18,176 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=11 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:29:18,177 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=11
+2026-03-25 16:29:23,182 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:29:23,184 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1813272493.120563
+2026-03-25 16:29:23,184 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2027-06-17T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:29:23,184 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=11 sub_id=1 user_id=7685258645 expires=2027-06-17T22:48:13.120563+00:00
+2026-03-25 16:29:23,184 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=11 user_id=7685258645
+2026-03-25 16:29:23,184 INFO vpn_bot.handlers.admin Payment finalized: payment_id=11 user_id=7685258645
+2026-03-25 16:29:23,186 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 11 для пользователя 7685258645
+2026-03-25 16:29:23,187 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=12 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:29:23,188 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=12
+2026-03-25 16:29:28,190 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:29:28,192 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1815864493.120563
+2026-03-25 16:29:28,192 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2027-07-17T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:29:28,192 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=12 sub_id=1 user_id=7685258645 expires=2027-07-17T22:48:13.120563+00:00
+2026-03-25 16:29:28,192 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=12 user_id=7685258645
+2026-03-25 16:29:28,192 INFO vpn_bot.handlers.admin Payment finalized: payment_id=12 user_id=7685258645
+2026-03-25 16:29:28,194 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 12 для пользователя 7685258645
+2026-03-25 16:29:28,196 INFO vpn_bot.services.payment_service finalize_payment_by_id START: id=15 user_id=7685258645 status=PaymentStatus.pending
+2026-03-25 16:29:28,197 INFO vpn_bot.services.payment_service finalize_payment_by_id: marked as completed id=15
+2026-03-25 16:29:33,202 ERROR vpn_bot.services.subscription_service Extended subscription: Xray timeout adding user sub_id=1 uuid=903e382e-4e74-4bd3-838e-fa3e91896d7c (timeout=5.0s)
+2026-03-25 16:29:33,203 INFO vpn_bot.services.subscription_service Extended subscription: Updated Redis expiry user_id=7685258645 ts=1818456493.120563
+2026-03-25 16:29:33,203 INFO vpn_bot.services.subscription_service Extended subscription SUCCESS: user_id=7685258645 sub_id=1 expires=2027-08-16T22:48:13.120563+00:00 (xray=False redis=True)
+2026-03-25 16:29:33,203 INFO vpn_bot.services.payment_service finalize_payment_by_id: extended subscription id=15 sub_id=1 user_id=7685258645 expires=2027-08-16T22:48:13.120563+00:00
+2026-03-25 16:29:33,203 INFO vpn_bot.services.payment_service finalize_payment_by_id SUCCESS: id=15 user_id=7685258645
+2026-03-25 16:29:33,204 INFO vpn_bot.handlers.admin Payment finalized: payment_id=15 user_id=7685258645
+2026-03-25 16:29:33,205 INFO vpn_bot.services.payment_service Админ 7685258645 APPROVED платеж 15 для пользователя 7685258645
+2026-03-25 16:29:33,206 INFO vpn_bot.handlers.admin Background: User 7685258645 has active subscription until 2027-08-16
+2026-03-25 16:29:33,377 INFO vpn_bot.handlers.admin Background: Sent approval notification to user 7685258645
+2026-03-25 16:30:16,738 INFO aiogram.event Update id=32402139 is handled. Duration 187 ms by bot id=8657003731
+2026-03-25 16:32:14,117 INFO aiogram.event Update id=32402140 is handled. Duration 339 ms by bot id=8657003731
+2026-03-25 16:32:26,711 INFO aiogram.event Update id=32402141 is handled. Duration 2066 ms by bot id=8657003731
+2026-03-25 16:32:28,520 INFO aiogram.event Update id=32402142 is handled. Duration 390 ms by bot id=8657003731
+2026-03-25 16:32:31,761 INFO vpn_bot.handlers.admin process_reason_all: accepted rejection reason user_id=8203329159 reason=фооыо payments_count=8
+2026-03-25 16:32:31,762 INFO vpn_bot.handlers.admin process_reason_all: background task created for user_id=8203329159
+2026-03-25 16:32:31,764 INFO aiogram.event Update id=32402143 is handled. Duration 175 ms by bot id=8657003731
+2026-03-25 16:32:36,779 ERROR vpn_bot.handlers.admin Background: Error rejecting payment 24: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE payments SET status=?, completed_at=? WHERE payments.id = ?]
+[parameters: ('failed', '2026-03-25 16:32:31.766539', 24)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-03-25 16:32:36,780 ERROR vpn_bot.handlers.admin Background: Error rejecting payment 25: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE payments SET status=?, completed_at=? WHERE payments.id = ?]
+[parameters: ('failed', '2026-03-25 16:32:31.766539', 24)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) (Background on this error at: https://sqlalche.me/e/20/7s2a)
+2026-03-25 16:32:36,780 ERROR vpn_bot.handlers.admin Background: Error rejecting payment 28: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE payments SET status=?, completed_at=? WHERE payments.id = ?]
+[parameters: ('failed', '2026-03-25 16:32:31.766539', 24)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) (Background on this error at: https://sqlalche.me/e/20/7s2a)
+2026-03-25 16:32:36,781 ERROR vpn_bot.handlers.admin Background: Error rejecting payment 31: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE payments SET status=?, completed_at=? WHERE payments.id = ?]
+[parameters: ('failed', '2026-03-25 16:32:31.766539', 24)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) (Background on this error at: https://sqlalche.me/e/20/7s2a)
+2026-03-25 16:32:36,781 ERROR vpn_bot.handlers.admin Background: Error rejecting payment 32: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE payments SET status=?, completed_at=? WHERE payments.id = ?]
+[parameters: ('failed', '2026-03-25 16:32:31.766539', 24)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) (Background on this error at: https://sqlalche.me/e/20/7s2a)
+2026-03-25 16:32:36,781 ERROR vpn_bot.handlers.admin Background: Error rejecting payment 33: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE payments SET status=?, completed_at=? WHERE payments.id = ?]
+[parameters: ('failed', '2026-03-25 16:32:31.766539', 24)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) (Background on this error at: https://sqlalche.me/e/20/7s2a)
+2026-03-25 16:32:36,781 ERROR vpn_bot.handlers.admin Background: Error rejecting payment 34: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE payments SET status=?, completed_at=? WHERE payments.id = ?]
+[parameters: ('failed', '2026-03-25 16:32:31.766539', 24)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) (Background on this error at: https://sqlalche.me/e/20/7s2a)
+2026-03-25 16:32:36,781 ERROR vpn_bot.handlers.admin Background: Error rejecting payment 38: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE payments SET status=?, completed_at=? WHERE payments.id = ?]
+[parameters: ('failed', '2026-03-25 16:32:31.766539', 24)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) (Background on this error at: https://sqlalche.me/e/20/7s2a)
+2026-03-25 16:32:36,781 INFO vpn_bot.handlers.admin Background: rejection complete user_id=8203329159 payments_count=8
+2026-03-25 16:32:36,959 INFO vpn_bot.handlers.admin Background: Sent rejection notification to user 8203329159
+2026-03-25 16:32:37,195 INFO vpn_bot.handlers.admin Background: Updated admin message with cancel button

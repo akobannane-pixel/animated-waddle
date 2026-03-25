@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 
@@ -288,27 +289,19 @@ async def cb_approve_reject(query: CallbackQuery, services: Services, state: FSM
         await query.message.answer("Введите причину отклонения этой заявки:")
 
 
-@router.callback_query(F.data.startswith("adm:approve_all:"))
-async def cb_approve_all(query: CallbackQuery, services: Services, settings: Settings, state: FSMContext, session: AsyncSession) -> None:
-    if query.from_user is None or not _is_admin(query.from_user.id, settings):
-        await query.answer("Нет прав", show_alert=True)
-        return
+async def _process_approve_all_background(
+    user_id: int,
+    user_payments: list,
+    admin_id: int,
+    services: Services,
+    query_bot,
+    action_id: str,
+) -> None:
+    """Background task to process approve_all with timeout protection."""
     try:
-        user_id = int(query.data.split(":")[-1])
-    except ValueError:
-        await query.answer("Некорректный ID пользователя", show_alert=True)
-        return
-
-    try:
-        user_payments = await services.payments.get_pending_payments_by_user(user_id)
-        if not user_payments:
-            await query.answer("Нет платежей для подтверждения", show_alert=True)
-            return
-
         payment_ids = [p.id for p in user_payments]
         
         # Save action state in Redis for potential rollback
-        action_id = f"approve_all:{user_id}:{query.message.message_id if query.message else 0}"
         try:
             await services.payment_rollback.save_action_for_rollback(
                 action_id=action_id,
@@ -328,55 +321,84 @@ async def cb_approve_all(query: CallbackQuery, services: Services, settings: Set
                 else:
                     log.info("Payment finalized: payment_id=%s user_id=%s", payment.id, finalized_uid)
                 
-                await services.payments.log_admin_action(query.from_user.id, payment.id, payment.user_id, "APPROVED")
+                await services.payments.log_admin_action(admin_id, payment.id, payment.user_id, "APPROVED")
             except Exception as e:
                 log.error("Error finalizing payment %s: %s", payment.id, e)
-        
-        # Ensure session is flushed BEFORE sending user notifications
-        try:
-            await session.flush()
-        except Exception as e:
-            log.error("Error flushing session in cb_approve_all: %s", e)
-            await query.answer(f"Ошибка сохранения платежей: {str(e)[:50]}", show_alert=True)
-            return
         
         # Get subscription info
         try:
             active_sub = await services.subscriptions.get_active(user_id)
             if active_sub:
                 expires_text = active_sub.expires_at.date().isoformat()
-                log.info("User %s has active subscription until %s", user_id, expires_text)
+                log.info("Background: User %s has active subscription until %s", user_id, expires_text)
             else:
                 expires_text = "неизвестно"
-                log.warning("User %s has no active subscription after payment finalization", user_id)
+                log.warning("Background: User %s has no active subscription", user_id)
         except Exception as e:
-            log.error("Error getting subscription for user %s: %s", user_id, e)
+            log.error("Background: Error getting subscription for user %s: %s", user_id, e)
             expires_text = "неизвестно"
-
-        await query.answer("Все платежи одобрены")
-        
-        # Update button with cancel option
-        if query.message is not None:
-            try:
-                await query.message.edit_text(
-                    f"✅ Все pending платежи пользователя {user_id} одобрены.",
-                    reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                        [InlineKeyboardButton(text="↩️ Отмена", callback_data=f"adm:rollback:{action_id}")]
-                    ])
-                )
-            except Exception as e:
-                log.error("Error updating admin message: %s", e)
 
         # Send user notification with error handling
         try:
-            await query.bot.send_message(
+            await query_bot.send_message(
                 user_id,
                 f"✅ Оплата подтверждена. Подписка активна до {expires_text}.\n"
                 "Вы можете проверить статус или получить VPN.",
                 parse_mode="HTML"
             )
+            log.info("Background: Sent approval notification to user %s", user_id)
         except Exception as e:
-            log.error("Failed to send user notification for user_id=%s: %s", user_id, e)
+            log.error("Background: Failed to send user notification for user_id=%s: %s", user_id, e)
+    except Exception as e:
+        log.exception("Background: Error in _process_approve_all_background: %s", e)
+
+
+@router.callback_query(F.data.startswith("adm:approve_all:"))
+async def cb_approve_all(query: CallbackQuery, services: Services, settings: Settings, state: FSMContext, session: AsyncSession) -> None:
+    if query.from_user is None or not _is_admin(query.from_user.id, settings):
+        await query.answer("Нет прав", show_alert=True)
+        return
+    try:
+        user_id = int(query.data.split(":")[-1])
+    except ValueError:
+        await query.answer("Некорректный ID пользователя", show_alert=True)
+        return
+
+    try:
+        user_payments = await services.payments.get_pending_payments_by_user(user_id)
+        if not user_payments:
+            await query.answer("Нет платежей для подтверждения", show_alert=True)
+            return
+
+        # IMMEDIATE ANSWER TO ADMIN (fixes Telegram timeout issue)
+        await query.answer(f"Обработка {len(user_payments)} платежей...")
+        
+        # Save action_id for later
+        action_id = f"approve_all:{user_id}:{query.message.message_id if query.message else 0}"
+        
+        # Update button with "Обработка..." immediately to show progress
+        if query.message is not None:
+            try:
+                await query.message.edit_text(
+                    f"⏳ Обработка {len(user_payments)} платежей пользователя {user_id}...",
+                    reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                        [InlineKeyboardButton(text="⏳ Обработка...", callback_data="none")]
+                    ])
+                )
+            except Exception as e:
+                log.warning("Error updating admin message to progress state: %s", e)
+        
+        # Launch background task (non-blocking)
+        asyncio.create_task(_process_approve_all_background(
+            user_id=user_id,
+            user_payments=user_payments,
+            admin_id=query.from_user.id,
+            services=services,
+            query_bot=query.bot,
+            action_id=action_id,
+        ))
+        
+        log.info("cb_approve_all: background task created for user_id=%s admin_id=%s", user_id, query.from_user.id)
     except Exception as e:
         log.exception("Error in cb_approve_all: %s", e)
         await query.answer(f"Ошибка при одобрении платежей: {str(e)[:50]}", show_alert=True)
@@ -409,6 +431,72 @@ async def cb_reject_all(query: CallbackQuery, services: Services, settings: Sett
         await query.message.answer("Введите причину отклонения для всех платежей пользователя:")
 
 
+async def _process_reason_all_background(
+    user_id: int,
+    user_payments: list,
+    reason: str,
+    admin_id: int,
+    services: Services,
+    message_bot,
+    message_chat_id: int | None,
+    message_id: int | None,
+    action_id: str,
+) -> None:
+    """Background task to process reject_all with timeout protection."""
+    try:
+        payment_ids = [p.id for p in user_payments]
+        
+        # Save action state in Redis for potential rollback
+        try:
+            await services.payment_rollback.save_action_for_rollback(
+                action_id=action_id,
+                action_type="reject_all",
+                user_id=user_id,
+                payment_ids=payment_ids,
+            )
+        except Exception as e:
+            log.warning("Background: Failed to save action state for rollback: %s", e)
+        
+        # Execute rejection
+        for payment in user_payments:
+            try:
+                await services.payments.reject_payment_by_id(payment.id, reason)
+                log.info("Background: rejected payment_id=%s user_id=%s", payment.id, user_id)
+                await services.payments.log_admin_action(admin_id, payment.id, payment.user_id, f"REJECTED: {reason}")
+            except Exception as e:
+                log.error("Background: Error rejecting payment %s: %s", payment.id, e)
+
+        log.info("Background: rejection complete user_id=%s payments_count=%s", user_id, len(user_payments))
+
+        # Send user notification with error handling
+        try:
+            await message_bot.send_message(
+                user_id,
+                f"❌ Ваши заявки отклонены. Причина: {reason}. Свяжитесь с поддержкой.",
+                parse_mode="HTML"
+            )
+            log.info("Background: Sent rejection notification to user %s", user_id)
+        except Exception as e:
+            log.error("Background: Failed to send rejection notification to user_id=%s: %s", user_id, e)
+
+        # Update admin message button with cancel option
+        if message_chat_id and message_id:
+            try:
+                await message_bot.edit_message_reply_markup(
+                    chat_id=message_chat_id,
+                    message_id=message_id,
+                    reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                        [InlineKeyboardButton(text="↩️ Отмена", callback_data=f"adm:rollback:{action_id}")]
+                    ])
+                )
+                log.info("Background: Updated admin message with cancel button")
+            except Exception as e:
+                log.error("Background: Error editing message chat_id=%s msg_id=%s: %s", 
+                         message_chat_id, message_id, e)
+    except Exception as e:
+        log.exception("Background: Error in _process_reason_all_background: %s", e)
+
+
 @router.message(PaymentApproveStates.waiting_for_reason_all)
 async def process_reason_all(message: Message, services: Services, state: FSMContext, session: AsyncSession) -> None:
     reason = message.text or "Не указана"
@@ -426,68 +514,29 @@ async def process_reason_all(message: Message, services: Services, state: FSMCon
             await state.clear()
             return
         
-        payment_ids = [p.id for p in user_payments]
+        # IMMEDIATE ANSWER TO ADMIN (fixes processing delay)
+        await message.answer(f"✅ Принял причину. Отклоняю {len(user_payments)} платежей...")
+        log.info("process_reason_all: accepted rejection reason user_id=%s reason=%s payments_count=%s", 
+                 user_id, reason, len(user_payments))
         
-        # Save action state in Redis for potential rollback
-        action_id = f"reject_all:{user_id}:{data.get('message_id', 0)}"
-        try:
-            await services.payment_rollback.save_action_for_rollback(
-                action_id=action_id,
-                action_type="reject_all",
-                user_id=user_id,
-                payment_ids=payment_ids,
-            )
-        except Exception as e:
-            log.warning("Failed to save action state for rollback: %s", e)
-        
-        log.info("process_reason_all: saved action state action_id=%s user_id=%s reason=%s", action_id, user_id, reason)
-        
-        # Execute rejection
-        for payment in user_payments:
-            try:
-                await services.payments.reject_payment_by_id(payment.id, reason)
-                log.info("process_reason_all: rejected payment_id=%s user_id=%s", payment.id, user_id)
-                await services.payments.log_admin_action(message.from_user.id, payment.id, payment.user_id, f"REJECTED: {reason}")
-            except Exception as e:
-                log.error("Error rejecting payment %s: %s", payment.id, e)
-
-        # Ensure session is flushed
-        try:
-            await session.flush()
-        except Exception as e:
-            log.error("Error flushing session in process_reason_all: %s", e)
-            await message.answer(f"Ошибка сохранения отклонения платежей: {str(e)[:50]}")
-            await state.clear()
-            return
-
-        await message.answer(f"✅ Все pending платежи пользователя {user_id} отклонены с причиной: {reason}")
-        log.info("process_reason_all: rejection complete user_id=%s payments_count=%s", user_id, len(user_payments))
-
-        # Send user notification with error handling
-        try:
-            await message.bot.send_message(
-                user_id,
-                f"❌ Ваши заявки отклонены. Причина: {reason}. Свяжитесь с поддержкой.",
-                parse_mode="HTML"
-            )
-        except Exception as e:
-            log.error("Failed to send rejection notification to user_id=%s: %s", user_id, e)
-
-        # Update admin message button with cancel option
         message_chat_id = data.get("message_chat_id")
         message_id = data.get("message_id")
-        if message_chat_id and message_id:
-            try:
-                await message.bot.edit_message_reply_markup(
-                    chat_id=message_chat_id,
-                    message_id=message_id,
-                    reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                        [InlineKeyboardButton(text="↩️ Отмена", callback_data=f"adm:rollback:{action_id}")]
-                    ])
-                )
-            except Exception as e:
-                log.error("process_reason_all: Error editing message chat_id=%s msg_id=%s: %s", 
-                         message_chat_id, message_id, e)
+        action_id = f"reject_all:{user_id}:{message_id or 0}"
+        
+        # Launch background task (non-blocking)
+        asyncio.create_task(_process_reason_all_background(
+            user_id=user_id,
+            user_payments=user_payments,
+            reason=reason,
+            admin_id=message.from_user.id,
+            services=services,
+            message_bot=message.bot,
+            message_chat_id=message_chat_id,
+            message_id=message_id,
+            action_id=action_id,
+        ))
+        
+        log.info("process_reason_all: background task created for user_id=%s", user_id)
         
         await state.clear()
     except Exception as e:
@@ -576,14 +625,6 @@ async def cb_quick_approve(query: CallbackQuery, services: Services, settings: S
         log.info("cb_quick_approve: finalized successfully payment_id=%s user_id=%s", payment_id, user_id)
 
         await services.payments.log_admin_action(query.from_user.id, payment_id, user_id, "APPROVED")
-
-        # Ensure session is flushed BEFORE sending user notifications
-        try:
-            await session.flush()
-        except Exception as e:
-            log.error("Error flushing session in cb_quick_approve: %s", e)
-            await query.answer(f"Ошибка сохранения платежа: {str(e)[:50]}", show_alert=True)
-            return
 
         await query.answer("Оплата подтверждена.")
         
