@@ -1,0 +1,14 @@
+[Unit]
+Description=Menon VPN Bot
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/menon_vpn_bot
+ExecStart=/usr/bin/docker-compose up
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "menon-vpn-bot"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "aiogram>=3.4,<4",
+    "aiohttp-socks>=0.8,<1",
+    "SQLAlchemy[asyncio]>=2.0,<3",
+    "aiosqlite>=0.19",
+    "pydantic-settings>=2.0,<3",
+    "grpcio>=1.60,<2",
+    "protobuf>=4.25,<6",
+    "tenacity>=8.2,<10",
+]
+
+[project.optional-dependencies]
+postgres = ["asyncpg>=0.29"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+vpn-bot = "vpn_bot.main:main"

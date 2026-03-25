@@ -1,0 +1,10 @@
+# Python 3.11+
+aiogram>=3.4,<4
+aiohttp-socks>=0.8,<1
+SQLAlchemy[asyncio]>=2.0,<3
+aiosqlite>=0.19
+# Optional PostgreSQL: pip install asyncpg
+pydantic-settings>=2.0,<3
+grpcio>=1.60,<2
+protobuf>=4.25,<6
+tenacity>=8.2,<10

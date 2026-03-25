@@ -1,0 +1,14 @@
+services:
+  vpn_bot:
+    build: .
+    network_mode: "host"  # Добавь это
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
