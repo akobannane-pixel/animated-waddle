@@ -81,3 +81,17 @@ class PaymentRepository:
         await self._session.flush()
         return True
 
+    async def mark_pending(self, payment: Payment) -> None:
+        """Restore payment to pending status (for rollback)."""
+        payment.status = PaymentStatus.pending
+        payment.completed_at = None
+        await self._session.flush()
+
+    async def get_completed_for_user(self, user_id: int) -> list[Payment]:
+        """Get all completed/failed payments for user."""
+        stmt = select(Payment).where(
+            Payment.user_id == user_id,
+            Payment.status.in_([PaymentStatus.completed, PaymentStatus.failed])
+        )
+        return list((await self._session.execute(stmt)).scalars().all())
+

@@ -8,3 +8,4 @@ pydantic-settings>=2.0,<3
 grpcio>=1.60,<2
 protobuf>=4.25,<6
 tenacity>=8.2,<10
+redis[asyncio]>=5.0,<6

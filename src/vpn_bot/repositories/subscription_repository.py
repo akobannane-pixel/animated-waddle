@@ -66,3 +66,11 @@ class SubscriptionRepository:
         from sqlalchemy import exists
         stmt = select(exists().where(Subscription.user_id == user_id))
         return (await self._session.execute(stmt)).scalar()
+
+    async def reactivate(self, sub: Subscription) -> None:
+        """Reactivate a deactivated subscription."""
+        sub.is_active = True
+        await self._session.flush()
+
+    async def get_by_id(self, sub_id: int) -> Subscription | None:
+        return await self._session.get(Subscription, sub_id)

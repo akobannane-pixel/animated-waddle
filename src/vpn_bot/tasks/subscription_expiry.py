@@ -1,5 +1,6 @@
 """
 Background job: deactivate expired subscriptions and remove users from Xray.
+Uses Redis ZSET for stateless tracking across server restarts.
 """
 
 from __future__ import annotations
@@ -8,11 +9,12 @@ import asyncio
 import logging
 from datetime import datetime, timezone
 
+from aiogram import Bot
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from vpn_bot.config.settings import Settings
 from vpn_bot.db.session import get_session
-from vpn_bot.infrastructure.xray.grpc_client import XrayHandlerClient
+from vpn_bot.infrastructure.redis_client import RedisClient
 from vpn_bot.db.models import Subscription
 from vpn_bot.repositories.subscription_repository import SubscriptionRepository
 from vpn_bot.services.subscription_service import SubscriptionService
@@ -25,26 +27,75 @@ async def run_subscription_expiry_loop(
     settings: Settings,
     interval_sec: int = 300,
 ) -> None:
-    """Runs until cancelled (e.g. on bot shutdown)."""
+    """
+    The Reaper: Background task that checks Redis for expired subscriptions
+    and removes them from Xray. Runs every `interval_sec` seconds.
+    """
+    bot = Bot(token=settings.bot_token)
+    redis_client = RedisClient(redis_url=settings.redis_url)
+    await redis_client.connect()
+    
     while True:
         try:
             now = datetime.now(timezone.utc)
-            async with get_session(session_factory) as session:
-                repo = SubscriptionRepository(session)
-                expired = await repo.list_expired_active(now)
-            for sub in expired:
+            now_ts = now.timestamp()
+            
+            # Get expired subscriptions from Redis
+            expired_user_ids = await redis_client.get_expired_subscriptions(now_ts)
+            
+            if expired_user_ids:
+                log.info("Found %d expired subscriptions in Redis", len(expired_user_ids))
+            
+            # Process each expired subscription
+            for user_id in expired_user_ids:
                 async with get_session(session_factory) as session:
                     try:
-                        row = await session.get(Subscription, sub.id)
-                        if row is None or not row.is_active or row.expires_at > now:
+                        # Find the subscription in DB
+                        repo = SubscriptionRepository(session)
+                        active = await repo.get_active_for_user(user_id)
+                        
+                        if active is None:
+                            # Subscription not found in DB, just remove from Redis
+                            await redis_client.remove_subscription_expiry(user_id)
+                            log.info("Subscription not found in DB for user %s, cleaned from Redis", user_id)
                             continue
-                        sub_svc = SubscriptionService(session, settings)
-                        await sub_svc.deactivate_and_remove_xray(row)
-                        log.info("Expired subscription sub_id=%s user_id=%s", row.id, row.user_id)
+                        
+                        # Check if it's actually expired
+                        if active.expires_at > now:
+                            log.warning("Subscription not actually expired for user %s, skipping", user_id)
+                            continue
+                        
+                        # Deactivate and remove from Xray
+                        sub_svc = SubscriptionService(session, settings, redis_client)
+                        await sub_svc.deactivate_and_remove_xray(active)
+                        
+                        # Commit DB changes
+                        await session.commit()
+                        
+                        # Notify user
+                        try:
+                            await bot.send_message(
+                                user_id,
+                                "⏰ <b>Ваша подписка истекла</b>\n\n"
+                                "Срок действия вашего VPN закончился. "
+                                "Для продолжения использования обновите подписку в меню 'Купить подписку'.",
+                                parse_mode="HTML"
+                            )
+                        except Exception as e:
+                            log.warning("Could not notify user %s about expiry: %s", user_id, e)
+                        
+                        log.info("Successfully expired and removed subscription for user %s", user_id)
+                    
                     except Exception:
-                        log.exception("expire sub_id=%s", getattr(sub, "id", "?"))
+                        log.exception("Error processing expiry for user %s", user_id)
+                        await session.rollback()
+        
         except asyncio.CancelledError:
+            await redis_client.close()
             raise
         except Exception:
-            log.exception("expiry loop tick failed")
+            log.exception("Unexpected error in expiry loop")
+        
         await asyncio.sleep(interval_sec)
+    
+    await redis_client.close()

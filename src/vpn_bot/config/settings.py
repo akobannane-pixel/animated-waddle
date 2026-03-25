@@ -50,8 +50,11 @@ class Settings(BaseSettings):
         alias="DATABASE_URL",
     )
 
+    redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+
     xray_grpc_target: str = Field(default="127.0.0.1:10085", alias="XRAY_GRPC_TARGET")
     xray_grpc_use_tls: bool = Field(default=False, alias="XRAY_GRPC_USE_TLS")
+    xray_inbound_tag: str = Field(default="vless-reality", alias="XRAY_INBOUND_TAG")
     xray_executable_path: str = Field(default="", alias="XRAY_EXECUTABLE_PATH")
     server_address: str = Field(default="", alias="SERVER_ADDRESS")
     # If true, Xray gRPC calls are skipped (local dev without core).

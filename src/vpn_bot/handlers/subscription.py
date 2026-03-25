@@ -100,7 +100,10 @@ async def pay_cryptobot_done(query: CallbackQuery, services: Services, settings:
             "🎉 Спасибо за оплату!\n\n"
             "Ваша подписка активирована. Используйте готовые конфиги или инструкции по установке в меню 'Получить VPN'."
         )
-        await query.bot.send_message(query.from_user.id, guide_text, parse_mode="HTML")
+        try:
+            await query.bot.send_message(query.from_user.id, guide_text, parse_mode="HTML")
+        except Exception as e:
+            log.error("Failed to send guide to user_id=%s: %s", query.from_user.id, e)
         await _reply_from_callback(query, "Оплата подтверждена, подписка активирована.")
         await query.answer("Готово")
         return
@@ -142,6 +145,23 @@ async def pay_bank(query: CallbackQuery, services: Services, settings: Settings)
         parse_mode="HTML",
         reply_markup=kb,
     )
+
+    # Notify admins with error handling
+    if settings.admin_id_set:
+        for admin_id in settings.admin_id_set:
+            try:
+                await query.bot.send_message(
+                    admin_id,
+                    f"<b>🆕 Новая заявка на банковский перевод</b>\n"
+                    f"👤 Пользователь: {query.from_user.id}\n"
+                    f"🆔 Платеж: #{pay.id}\n"
+                    f"💰 Сумма: {payment.amount_label}\n"
+                    f"📝 Назначение: <code>{payment.external_id}</code>\n\n"
+                    f"Ожидается чек от пользователя.",
+                    parse_mode="HTML"
+                )
+            except Exception as e:
+                log.error("Failed to notify admin %s about new bank transfer request: %s", admin_id, e)
 
     await query.answer()
 
@@ -217,7 +237,7 @@ async def receive_receipt(message: Message, services: Services, settings: Settin
 
     await message.answer("Спасибо! Ваш чек принят и отправлен на проверку администратору.")
 
-    # Notify admin
+    # Notify admin with error handling
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(text="👍 Одобрить", callback_data=f"adm:quick_approve:{payment_id}"),
@@ -227,26 +247,32 @@ async def receive_receipt(message: Message, services: Services, settings: Settin
     ])
 
     for admin_id in settings.admin_id_set:
-        if message.photo:
-            await message.bot.send_photo(
-                admin_id,
-                message.photo[-1].file_id,
-                caption=f"Новая заявка на оплату! Юзер: {message.from_user.id}. Чек ниже:",
-                reply_markup=kb
-            )
-        elif message.document:
-            await message.bot.send_document(
-                admin_id,
-                message.document.file_id,
-                caption=f"Новая заявка на оплату! Юзер: {message.from_user.id}. Чек ниже:",
-                reply_markup=kb
-            )
-        else:
-            await message.bot.send_message(
-                admin_id,
-                f"Новая заявка на оплату! Юзер: {message.from_user.id}. Чек: {receipt_data}",
-                reply_markup=kb
-            )
+        try:
+            if message.photo:
+                await message.bot.send_photo(
+                    admin_id,
+                    message.photo[-1].file_id,
+                    caption=f"Новая заявка на оплату! Юзер: {message.from_user.id}. Чек ниже:",
+                    reply_markup=kb,
+                    parse_mode="HTML"
+                )
+            elif message.document:
+                await message.bot.send_document(
+                    admin_id,
+                    message.document.file_id,
+                    caption=f"Новая заявка на оплату! Юзер: {message.from_user.id}. Чек ниже:",
+                    reply_markup=kb,
+                    parse_mode="HTML"
+                )
+            else:
+                await message.bot.send_message(
+                    admin_id,
+                    f"Новая заявка на оплату! Юзер: {message.from_user.id}. Чек: {receipt_data}",
+                    reply_markup=kb,
+                    parse_mode="HTML"
+                )
+        except Exception as e:
+            log.error("Failed to notify admin %s about receipt: %s", admin_id, e)
 
     await state.clear()
 
@@ -285,14 +311,40 @@ async def get_vpn(message: Message, services: Services, settings: Settings) -> N
         await message.answer("Ошибка.")
         return
     if sub is None:
-        await message.answer("Нет активной подписки.")
+        await message.answer("❌ Нет активной подписки. Купите подписку в меню 'Купить подписку'.")
         return
+    
+    # Show installation guide
+    guide_text = settings.installation_guide or (
+        "🎉 Ваша подписка активна!\n\n"
+        "📱 <b>Установка на мобильный (Android/iOS):</b>\n"
+        "1. Android: Скачайте приложение v2rayNG\n"
+        "2. iOS: Скачайте приложение Shadowrocket\n"
+        "3. Скопируйте сгенерированную ссылку ниже и импортируйте её\n\n"
+        "💻 <b>Установка на десктоп:</b>\n"
+        "1. Windows: Скачайте v2rayN\n"
+        "2. Linux: Используйте Clash или v2rayA\n"
+        "3. Импортируйте конфиг или сгенерированную ссылку\n\n"
+        "❓ Поддержка: @dizzzbalance"
+    )
+    
+    try:
+        await message.answer(guide_text, parse_mode="HTML")
+    except Exception as e:
+        log.error("Failed to send VPN guide to user_id=%s: %s", message.from_user.id, e)
+        await message.answer("Ошибка при отправке гайда")
+        return
+    
+    # Now show the VPN link
     fp = f"tg-{message.from_user.id}"
     if not await services.anti_sharing.ensure_can_register_device(message.from_user.id, fp):
-        await message.answer(
-            f"Лимит устройств ({settings.max_devices_per_user}) достигнут. "
-            "Обратитесь в поддержку."
-        )
+        try:
+            await message.answer(
+                f"❌ Лимит устройств ({settings.max_devices_per_user}) достигнут. "
+                "Обратитесь в поддержку."
+            )
+        except Exception as e:
+            log.error("Failed to send device limit message: %s", e)
         return
     try:
         await services.anti_sharing.register_device(
@@ -305,10 +357,17 @@ async def get_vpn(message: Message, services: Services, settings: Settings) -> N
         link = await services.vpn.build_vless_reality_link_async(sub.vless_uuid)
     except Exception:
         log.exception("build link / device")
-        await message.answer("Ошибка выдачи конфигурации.")
+        try:
+            await message.answer("Ошибка выдачи конфигурации.")
+        except Exception as e:
+            log.error("Failed to send error message: %s", e)
         return
-    await message.answer(
-        "Ваша ссылка VLESS Reality (импортируйте в поддерживаемый клиент):\n"
-        f"`{link}`",
-        parse_mode="Markdown",
-    )
+    try:
+        await message.answer(
+            "📋 <b>Ваша ссылка VLESS Reality:</b>\n"
+            f"<code>{link}</code>\n\n"
+            "Скопируйте и импортируйте в VPN-клиент.",
+            parse_mode="HTML",
+        )
+    except Exception as e:
+        log.error("Failed to send VPN link to user_id=%s: %s", message.from_user.id, e)

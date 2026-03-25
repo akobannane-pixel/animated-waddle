@@ -90,28 +90,3 @@ async def migrate_db(engine) -> None:
                     FOREIGN KEY (payment_id) REFERENCES payments(id) ON DELETE CASCADE
                 )
             """))
-
-
-def create_engine(settings: Settings):
-    return create_async_engine(
-        settings.database_url,
-        echo=False,
-        future=True,
-    )
-
-
-def create_session_factory(engine):
-    return async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
-
-
-@asynccontextmanager
-async def get_session(session_factory: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]:
-    session = session_factory()
-    try:
-        yield session
-        await session.commit()
-    except Exception:
-        await session.rollback()
-        raise
-    finally:
-        await session.close()

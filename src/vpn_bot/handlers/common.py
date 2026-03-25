@@ -10,11 +10,15 @@ from aiogram.types import Message
 
 from vpn_bot.config.settings import Settings
 from vpn_bot.di.wiring import Services
-from vpn_bot.keyboards.reply import main_menu_keyboard
+from vpn_bot.keyboards.reply import main_menu_keyboard, admin_menu_keyboard
 
 log = logging.getLogger(__name__)
 
 router = Router(name="common")
+
+
+def _is_admin(user_id: int, settings: Settings) -> bool:
+    return user_id in settings.admin_id_set
 
 
 @router.message(CommandStart())
@@ -41,13 +45,36 @@ async def cmd_start(
         await message.answer("Временная ошибка. Попробуйте позже.")
         return
     log.info("Sending answer to user %s", message.from_user.id)
+    
+    # Check if admin
+    is_admin = _is_admin(message.from_user.id, settings)
+    keyboard = admin_menu_keyboard() if is_admin else main_menu_keyboard()
+    
     await message.answer(
         "Добро пожаловать в VPN-бот.\n"
         f"Тариф: {settings.subscription_days} дней — {settings.subscription_price_label}.\n"
         "Выберите действие в меню ниже.",
-        reply_markup=main_menu_keyboard(),
+        reply_markup=keyboard,
     )
     log.info("Answer sent to user %s", message.from_user.id)
+
+
+@router.message(F.text == "📋 Pending платежи (/pending)")
+async def admin_pending_button(message: Message, settings: Settings) -> None:
+    if message.from_user is None or not _is_admin(message.from_user.id, settings):
+        await message.answer("Команда только для администратора.")
+        return
+    await message.answer("Выполняю команду /pending...")
+    # Используем встроенную команду /pending
+    # Пользователь может также вводить /pending напрямую
+
+
+@router.message(F.text == "Закрыть меню админа")
+async def close_admin_menu(message: Message) -> None:
+    await message.answer(
+        "Меню закрыто. Вернитесь в основное меню с помощью /start",
+        reply_markup=main_menu_keyboard(),
+    )
 
 
 @router.message(F.text == "Поддержка")

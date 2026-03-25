@@ -12,3 +12,13 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
         ],
         resize_keyboard=True,
     )
+
+
+def admin_menu_keyboard() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="📋 Pending платежи (/pending)")],
+            [KeyboardButton(text="Закрыть меню админа")],
+        ],
+        resize_keyboard=True,
+    )
